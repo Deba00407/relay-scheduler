@@ -1,0 +1,7 @@
+spring:
+  application:
+    name: relay-scheduler
+server:
+  servlet:
+    context-path: /api/v1
+debug: false
