@@ -1,6 +1,21 @@
 spring:
   application:
     name: relay-scheduler
+  threads:
+    virtual:
+      enabled: true # Enable virtual threads for lower memory footprint
+  datasource:
+    hikari:
+      pool-name: RelaySchedulerPool
+      maximum-pool-size: 30
+      minimum-idle: 5
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+      leak-detection-threshold: 5000 # send out a probable connection leak warning once a thread holds the connection for more than 5ms
+  jpa:
+    hibernate:
+      ddl-auto: update
 server:
   servlet:
     context-path: /api/v1
