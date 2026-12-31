@@ -6,6 +6,7 @@ import com.debanjan.personal_projects.relay_scheduler.commons.JobType;
 import jakarta.annotation.Nullable;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.validation.constraints.FutureOrPresent;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
@@ -19,6 +20,7 @@ public record SubmittedJob(
         JobType type,
 
         @Nullable
+        @NotEmpty
         String jobName,
 
         @Nullable
@@ -33,5 +35,6 @@ public record SubmittedJob(
         @Positive
         Integer maxAttempts,
 
+        @FutureOrPresent(message = "Scheduled time must be in the present or future")
         Instant runAt
 ) {}

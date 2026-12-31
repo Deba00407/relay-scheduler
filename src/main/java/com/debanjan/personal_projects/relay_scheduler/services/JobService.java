@@ -1,25 +1,19 @@
 package com.debanjan.personal_projects.relay_scheduler.services;
 
 import com.debanjan.personal_projects.relay_scheduler.commons.JobPriority;
-import com.debanjan.personal_projects.relay_scheduler.commons.JobStatus;
-import com.debanjan.personal_projects.relay_scheduler.dtos.NextJob;
 import com.debanjan.personal_projects.relay_scheduler.dtos.SubmittedJob;
 import com.debanjan.personal_projects.relay_scheduler.entities.JobsEntity;
-import com.debanjan.personal_projects.relay_scheduler.entities.RunEntity;
 import com.debanjan.personal_projects.relay_scheduler.repositories.JobRepository;
-import com.debanjan.personal_projects.relay_scheduler.repositories.RunnableJobsRepository;
 import jakarta.transaction.Transactional;
-import org.springframework.http.MediaType;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.RestClient;
 
 import java.time.Instant;
-import java.util.Map;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.UUID;
 
 @Service
+@Slf4j
 public class JobService {
 
     private final JobRepository jobRepository;
@@ -43,13 +37,14 @@ public class JobService {
                 .runAt(runAt)
                 .build();
 
-        return jobRepository.save(newJobEntity).getJob_id();
-    }
+        JobsEntity saved = jobRepository.save(newJobEntity);
 
-    public NextJob getNextJob() {
-        Optional<JobsEntity> nextJob = jobRepository.findFirstByOrderByPriorityDesc();
-        return NextJob.builder()
-                .jobId(nextJob.map(JobsEntity::getJob_id).orElse(null))
-                .build();
+        String msg = String.format("Job accepted: jobId=%s, name=%s, priority=%s, runAt=%s",
+                saved.getJobId(), saved.getJobName(), saved.getPriority(), saved.getRunAt());
+
+        // Log success only after new job has been saved to db
+        log.info(msg);
+
+        return saved.getJobId();
     }
 }

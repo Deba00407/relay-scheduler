@@ -6,7 +6,7 @@ import java.time.Instant;
 import java.util.Map;
 
 @Builder
-public record HttpResponse(
+public record ApiResponse(
         Instant timeStamp,
         String response,
         Map<String, Object> arguments

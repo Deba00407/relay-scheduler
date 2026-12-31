@@ -4,12 +4,9 @@ import com.debanjan.personal_projects.relay_scheduler.commons.JobPriority;
 import com.debanjan.personal_projects.relay_scheduler.commons.JobStatus;
 import jakarta.annotation.Nullable;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.FutureOrPresent;
 import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.PositiveOrZero;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
+import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.annotations.UpdateTimestamp;
@@ -24,12 +21,12 @@ import java.util.UUID;
 @Table(name = "jobs")
 @NoArgsConstructor
 @AllArgsConstructor
-@Getter
+@Getter @Setter
 @Builder
 public class JobsEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
-    private UUID job_id;
+    private UUID jobId;
 
     @NotNull
     private String jobName;

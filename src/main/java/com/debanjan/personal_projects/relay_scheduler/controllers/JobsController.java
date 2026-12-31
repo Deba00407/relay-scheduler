@@ -1,11 +1,11 @@
 package com.debanjan.personal_projects.relay_scheduler.controllers;
 
-import com.debanjan.personal_projects.relay_scheduler.dtos.HttpResponse;
-import com.debanjan.personal_projects.relay_scheduler.dtos.NextJob;
+import com.debanjan.personal_projects.relay_scheduler.dtos.ApiResponse;
 import com.debanjan.personal_projects.relay_scheduler.dtos.SubmittedJob;
 import com.debanjan.personal_projects.relay_scheduler.services.JobService;
 import jakarta.validation.constraints.NotNull;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.Instant;
@@ -23,27 +23,14 @@ public class JobsController {
     }
 
     @PostMapping("/submit")
-    ResponseEntity<HttpResponse> submitJob(@NotNull @RequestBody SubmittedJob submittedJob) {
+    ResponseEntity<ApiResponse> submitJob(@NotNull @RequestBody @Validated SubmittedJob submittedJob) {
         UUID jobId = jobService.saveJob(submittedJob);
         return ResponseEntity.ok(
-                HttpResponse.builder()
+                ApiResponse.builder()
                         .timeStamp(Instant.now())
                         .response("Job submitted successfully")
                         .arguments(
                                 Map.of("jobId", jobId.toString())
-                        )
-                        .build()
-        );
-    }
-
-    @GetMapping("/next")
-    ResponseEntity<HttpResponse> nextJob(){
-        NextJob nextJob = jobService.getNextJob();
-        return ResponseEntity.ok(
-                HttpResponse.builder()
-                        .timeStamp(Instant.now())
-                        .arguments(
-                                Map.of("next_job", nextJob)
                         )
                         .build()
         );
