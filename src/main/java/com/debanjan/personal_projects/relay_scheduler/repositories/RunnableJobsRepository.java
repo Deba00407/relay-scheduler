@@ -35,4 +35,26 @@ public interface RunnableJobsRepository extends JpaRepository<RunEntity, UUID> {
         """)
     int markSucceeded(@Param("id") UUID id, @Param("workerId") String workerId,
                       @Param("attempt") int attempt, @Param("now") Instant now);
+
+    @Modifying
+    @Query("""
+        update RunEntity r
+        set r.status = 'PENDING', r.availableAt = :availableAt, r.errorMessage = :error,
+            r.workerId = null, r.leaseUntil = null
+        where r.id = :id and r.workerId = :workerId
+          and r.attemptCount = :attempt and r.status = 'RUNNING'
+        """)
+    int requeue(@Param("id") UUID id, @Param("workerId") String workerId,
+                @Param("attempt") int attempt, @Param("availableAt") Instant availableAt,
+                @Param("error") String error);
+
+    @Modifying
+    @Query(value = """
+        update RunEntity r
+        set r.status = 'FAILED', r.finishedAt = :now, r.leaseUntil = null
+        where r.id = :id and r.workerId = :workerId
+          and r.attemptCount = :attempt and r.status = 'RUNNING'
+        """)
+    int markFailed(@Param("id") UUID id, @Param("workerId") String workerId,
+                      @Param("attempt") int attempt, @Param("now") Instant now);
 }

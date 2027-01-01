@@ -25,15 +25,35 @@ public class RunsRecorder {
 
         if (updatedSuccess == 0) {
             log.warn("Ignored stale result: runId={}, attempt={}", runId, attempt);
-        }else{
+        } else {
             log.info("Marked stale result: {} for job: {}", updatedSuccess, runId);
         }
     }
 
     @Transactional
     public void markFailed(
-            UUID runId, String workerId, int attempt
+            UUID runId, String workerId, int attempt, int maxAttempts, String error
     ) {
-        //TODO: Implement
+        Instant now = Instant.now();
+        boolean retry = attempt < maxAttempts;
+
+        int updated;
+        if (retry) {
+            // increase the next run delay in exponential powers of 2
+            // with each successive attempt
+            // max delay of 5min (i.e. 300s)
+            long delaySeconds = Math.min(300, 5L << Math.min(attempt - 1, 6)); // 5, 10, 20...
+
+            updated = runnableJobsRepository.requeue(runId, workerId, attempt, now.plusSeconds(delaySeconds), error);
+        } else {
+            updated = runnableJobsRepository.markFailed(runId, workerId, attempt, now);
+        }
+
+        if (updated == 0) {
+            log.warn("Ignored stale failure: runId={}, attempt={}", runId, attempt);
+        } else {
+            log.info("Run failed: runId={}, attempt={}/{}, willRetry={}",
+                    runId, attempt, maxAttempts, retry);
+        }
     }
 }

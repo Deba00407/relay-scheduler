@@ -10,7 +10,6 @@ import jakarta.validation.constraints.FutureOrPresent;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
-import org.springframework.boot.context.properties.bind.DefaultValue;
 
 import java.time.Instant;
 import java.util.Map;
@@ -35,7 +34,7 @@ public record SubmittedJob(
         @Nullable
         String timeZone, // if null, then defaults to "UTC"
 
-        @Positive
+        @Positive(message = "Max retry attempts must be a positive integer")
         Integer maxAttempts,
 
         @FutureOrPresent(message = "Scheduled time must be in the present or future")

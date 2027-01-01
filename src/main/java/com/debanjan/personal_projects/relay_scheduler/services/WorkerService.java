@@ -24,7 +24,6 @@ public class WorkerService {
     private final RunsRecorder recorder;
 
     private final String workerId = UUID.randomUUID().toString();
-//    private final ExecutorService threads = Executors.newScheduledThreadPool(MAX_WORKERS_IN_FLIGHT);
     private final ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor();
     private final Set<UUID> inFlight = ConcurrentHashMap.newKeySet();
 
@@ -53,10 +52,10 @@ public class WorkerService {
                     log.warn("Job {} interrupted while executing", run.id());
                 } catch (Exception e) {
                     log.error("Job {} failed on worker {}", run.id(), workerId, e);
-                    // TODO: recorder.markFailed(run.id(), workerId, run.attempt(), e.getMessage());
+                    recorder.markFailed(run.id(), workerId, run.attempt(), run.maxAttempts(), e.getLocalizedMessage());
                 } finally {
                     inFlight.remove(run.id());
-                    permits.release();
+                    permits.release(); // free the slot for other thread to take over
                 }
             });
         }

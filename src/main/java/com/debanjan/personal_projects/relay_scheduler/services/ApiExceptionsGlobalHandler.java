@@ -1,9 +1,9 @@
 package com.debanjan.personal_projects.relay_scheduler.services;
 
 import com.debanjan.personal_projects.relay_scheduler.dtos.ApiResponse;
+import com.debanjan.personal_projects.relay_scheduler.exceptions.InvalidJobException;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
-import jakarta.validation.ValidationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.FieldError;
@@ -38,7 +38,6 @@ public class ApiExceptionsGlobalHandler {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
     }
 
-
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ApiResponse> handleMethodArgumentNotValid(MethodArgumentNotValidException ex){
         Map<String, Object> errors = new HashMap<>();
@@ -53,6 +52,17 @@ public class ApiExceptionsGlobalHandler {
                 .timeStamp(Instant.now())
                 .response("Method arguments validation failed")
                 .arguments(errors)
+                .build();
+
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
+    }
+
+    @ExceptionHandler(InvalidJobException.class)
+    public ResponseEntity<ApiResponse> handleInvalidJob(InvalidJobException ex) {
+        ApiResponse body = ApiResponse.builder()
+                .timeStamp(Instant.now())
+                .response("Invalid job configuration")
+                .arguments(Map.of("error", ex.getMessage()))
                 .build();
 
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
