@@ -15,12 +15,6 @@ import java.util.UUID;
                 @UniqueConstraint(
                         name = "uq_run_job_scheduled_for",
                         columnNames = {"job_id", "scheduled_for"}
-                ),
-
-                // Bind each worker to one job id so the same worker cannot take up more than 1 job at a time
-                @UniqueConstraint(
-                        name = "uq_worker_job",
-                        columnNames = {"worker_id", "job_id"}
                 )
         }
 )

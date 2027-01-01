@@ -30,7 +30,7 @@ public class SchedulerService {
     )
     public void scheduleJobs(){
         Instant now = Instant.now();
-        log.info("Scheduling jobs for run at "+now);
+        log.info("Scheduling jobs for run at {}", now);
 
         var dueJobs = jobRepository.lockDueJobs(now);
 
@@ -44,8 +44,10 @@ public class SchedulerService {
                     .availableAt(now)
                     .build());
 
-            // do not pickup the same job twice
-            job.setJobStatus(JobStatus.QUEUED);
+            // calculate the next run timestamp according to the cron provided
+            Instant nextRunAt = Schedules.next(job.getCronExpression(), job.getTimeZone(), now);
+            job.setRunAt(nextRunAt);
+
             jobRepository.save(job);
 
             log.info("Queued job id={} name={}", job.getJobId(), job.getJobName());

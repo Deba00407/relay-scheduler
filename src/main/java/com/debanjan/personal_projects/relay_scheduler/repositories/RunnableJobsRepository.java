@@ -3,9 +3,11 @@ package com.debanjan.personal_projects.relay_scheduler.repositories;
 import com.debanjan.personal_projects.relay_scheduler.entities.RunEntity;
 import io.lettuce.core.dynamic.annotation.Param;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
@@ -22,4 +24,15 @@ public interface RunnableJobsRepository extends JpaRepository<RunEntity, UUID> {
             """, nativeQuery = true
     )
     List<RunEntity> lockPendingJobs(@Param("limit") int limit);
+
+
+    @Modifying
+    @Query(value = """
+        update RunEntity r
+        set r.status = 'SUCCEEDED', r.finishedAt = :now, r.leaseUntil = null
+        where r.id = :id and r.workerId = :workerId
+          and r.attemptCount = :attempt and r.status = 'RUNNING'
+        """)
+    int markSucceeded(@Param("id") UUID id, @Param("workerId") String workerId,
+                      @Param("attempt") int attempt, @Param("now") Instant now);
 }

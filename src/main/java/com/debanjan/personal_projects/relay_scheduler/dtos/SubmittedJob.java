@@ -32,6 +32,9 @@ public record SubmittedJob(
         @Enumerated(EnumType.STRING)
         JobPriority priority,
 
+        @Nullable
+        String timeZone, // if null, then defaults to "UTC"
+
         @Positive
         Integer maxAttempts,
 

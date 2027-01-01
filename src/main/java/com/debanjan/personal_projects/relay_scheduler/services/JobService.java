@@ -27,6 +27,8 @@ public class JobService {
     public UUID saveJob(SubmittedJob job){
         Instant runAt = job.runAt() != null ? job.runAt() : Instant.now();
 
+        // TODO: Validate job timezone and cron expression before db save
+
         JobsEntity newJobEntity = JobsEntity.builder()
                 .jobName(job.jobName() != null ? job.jobName() : "job@" + Instant.now())
                 .payload(job.payload())
