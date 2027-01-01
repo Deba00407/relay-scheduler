@@ -47,8 +47,7 @@ public class JobsEntity {
     @UpdateTimestamp
     private Instant updatedAt;
 
-    @Column(nullable = false)
-    private Instant runAt;
+    private Instant runAt; // may become null for one-off jobs
 
     @NotNull
     private String timeZone;

@@ -12,6 +12,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.Semaphore;
 
 @Service
 @RequiredArgsConstructor
@@ -23,8 +24,11 @@ public class WorkerService {
     private final RunsRecorder recorder;
 
     private final String workerId = UUID.randomUUID().toString();
-    private final ExecutorService threads = Executors.newScheduledThreadPool(MAX_WORKERS_IN_FLIGHT);
+//    private final ExecutorService threads = Executors.newScheduledThreadPool(MAX_WORKERS_IN_FLIGHT);
+    private final ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor();
     private final Set<UUID> inFlight = ConcurrentHashMap.newKeySet();
+
+    private final Semaphore permits = new Semaphore(MAX_WORKERS_IN_FLIGHT);
 
     @Scheduled(
             fixedRate = 1500 // poll for new runnable jobs every 1.5s
@@ -34,15 +38,25 @@ public class WorkerService {
         if (available <= 0) return; // no executor threads available to take up jobs
 
         for (ClaimedRun run : claimer.claimJobs(workerId, available)) {
+            if (!permits.tryAcquire()) {
+                // Reached capacity mid-loop (e.g., if another thread also called poll())
+                break;
+            }
             inFlight.add(run.id());
-            threads.submit(() -> {
-                // TODO: execution flow
+            executor.submit(() -> {
                 try {
                     log.info("Executing claimed job for {}", run.id());
                     Thread.sleep(200); // mimic an execution delay
                     recorder.markSucceeded(run.id(), workerId, run.attempt());
                 } catch (InterruptedException e) {
-                    throw new RuntimeException(e);
+                    Thread.currentThread().interrupt();
+                    log.warn("Job {} interrupted while executing", run.id());
+                } catch (Exception e) {
+                    log.error("Job {} failed on worker {}", run.id(), workerId, e);
+                    // TODO: recorder.markFailed(run.id(), workerId, run.attempt(), e.getMessage());
+                } finally {
+                    inFlight.remove(run.id());
+                    permits.release();
                 }
             });
         }
